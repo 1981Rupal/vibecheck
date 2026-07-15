@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;700;800;900&family=Be+Vietnam+Pro:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .marquee-container { overflow: hidden; white-space: nowrap; position: relative; }
+  .marquee-content { display: inline-block; animation: marquee 20s linear infinite; }
+  .marquee-content:hover { animation-play-state: paused; }
+  .grain-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 9999; opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+  }
+  .tilt-card { transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); transform-style: preserve-3d; }
+  .glitch-border { position: relative; }
+  .glitch-border::after {
+    content: ''; position: absolute; top: -4px; left: -4px; right: -4px; bottom: -4px;
+    border: 2px solid #ffabf3; z-index: -1;
+    animation: glitch-anim 2s infinite linear alternate-reverse;
+  }
+  @keyframes glitch-anim {
+    0% { clip-path: inset(80% 0 0 0); transform: translate(-2px, 2px); }
+    20% { clip-path: inset(20% 0 60% 0); transform: translate(2px, -2px); }
+    40% { clip-path: inset(50% 0 30% 0); transform: translate(-2px, -2px); }
+    60% { clip-path: inset(10% 0 70% 0); transform: translate(2px, 2px); }
+    80% { clip-path: inset(40% 0 40% 0); transform: translate(-2px, 2px); }
+    100% { clip-path: inset(0 0 80% 0); transform: translate(2px, -2px); }
+  }
+  .mode-btn {
+    flex: 1;
+    padding: 1rem 2rem;
+    border: 4px solid black;
+    background: #131313;
+    color: #c4c9ac;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 900;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 6px 6px 0px 0px #000;
+  }
+  .mode-btn:hover { transform: translateY(-4px); box-shadow: 6px 10px 0px 0px #000; }
+  .mode-btn.active { box-shadow: 2px 2px 0px 0px #000; transform: translate(2px, 2px); }
+  .mode-btn.active-brutal { background: #ff4040 !important; color: #fff !important; border-color: #ff4040 !important; }
+  .mode-btn.active-balanced { background: #00daf8 !important; color: #000 !important; border-color: #00daf8 !important; }
+  .mode-btn.active-hype { background: #c3f400 !important; color: #000 !important; border-color: #c3f400 !important; }
+  .launch-btn {
+    background: linear-gradient(45deg, #c3f400, #00daf8);
+    box-shadow: 8px 8px 0px 0px #000, 0 0 30px rgba(195, 244, 0, 0.5);
+  }
+  .launch-btn:active { box-shadow: 0px 0px 0px 0px #000; transform: translate(4px, 4px); }
+  .launch-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .warped-card { border-radius: 40px 10px 60px 15px / 15px 50px 20px 45px; }
+  .floating { animation: floating 3s ease-in-out infinite; }
+  @keyframes floating {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-15px); }
+    100% { transform: translateY(0px); }
+  }
+  .bar-fill { transition: width 1.2s cubic-bezier(0.23, 1, 0.32, 1); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-up { animation: fadeUp 0.5s ease forwards; }
+  .spinner {
+    width: 40px; height: 40px; border: 4px solid #333;
+    border-top-color: #c3f400; border-radius: 50%;
+    animation: spin 0.7s linear infinite; margin: 0 auto;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "error": "#ffb4ab", "on-background": "#e5e2e1", "on-primary": "#283500",
+          "secondary-container": "#fe00fe", "error-container": "#93000a", "on-error": "#690005",
+          "surface-container-low": "#1c1b1b", "tertiary-fixed": "#a5eeff", "primary": "#ffffff",
+          "surface": "#131313", "surface-container-highest": "#353534", "surface-dim": "#131313",
+          "tertiary-fixed-dim": "#00daf8", "inverse-primary": "#506600", "surface-bright": "#3a3939",
+          "primary-fixed": "#c3f400", "tertiary-container": "#a5eeff", "primary-container": "#c3f400",
+          "on-secondary-fixed-variant": "#810081", "outline": "#8e9379", "surface-variant": "#353534",
+          "secondary-fixed": "#ffd7f5", "on-surface": "#e5e2e1", "outline-variant": "#444933",
+          "inverse-on-surface": "#313030", "inverse-surface": "#e5e2e1",
+          "on-primary-fixed-variant": "#3c4d00", "on-secondary-container": "#500050",
+          "tertiary": "#ffffff", "surface-container-high": "#2a2a2a",
+          "on-surface-variant": "#c4c9ac", "on-error-container": "#ffdad6",
+          "secondary-fixed-dim": "#ffabf3", "background": "#131313", "on-secondary": "#5b005b",
+          "on-primary-container": "#556d00", "secondary": "#ffabf3", "primary-fixed-dim": "#abd600",
+          "surface-container-lowest": "#0e0e0e", "on-tertiary-fixed-variant": "#004e5a",
+          "on-tertiary": "#00363f", "on-primary-fixed": "#161e00", "surface-tint": "#abd600",
+          "on-secondary-fixed": "#380038", "surface-container": "#201f1f",
+          "on-tertiary-container": "#006f7f", "on-tertiary-fixed": "#001f25"
+        },
+        fontFamily: {
+          "display-xl": ["Epilogue"], "body-md": ["Be Vietnam Pro"],
+          "stat-mono": ["Space Grotesk"], "headline-lg": ["Epilogue"]
+        }
+      }
+    }
+  }
+</script>
+</head>
+<body class="bg-background text-on-background font-body-md overflow-x-hidden selection:bg-secondary selection:text-on-secondary">
+<div class="grain-overlay"></div>
+
+<!-- Marquee -->
+<div class="marquee-container bg-primary-container text-on-primary-container py-2 border-y-4 border-black font-stat-mono uppercase text-xs tracking-[0.3em] font-bold">
+  <div class="marquee-content">
+    ANALYZING VIBE PROTOCOLS... DECRYPTING REPO HISTORY... CALCULATING CHAOS QUOTIENT... NO TEST COVERAGE DETECTED... ANALYZING VIBE PROTOCOLS... DECRYPTING REPO HISTORY... CALCULATING CHAOS QUOTIENT... NO TEST COVERAGE DETECTED...
+  </div>
+</div>
+
+<!-- Header -->
+<header class="flex justify-between items-center w-full px-5 py-6 sticky top-0 z-50 bg-background/80 backdrop-blur-xl border-b-8 border-black shadow-[0px_8px_0px_0px_rgba(254,0,254,0.3)]">
+  <div class="font-display-xl text-4xl font-black text-primary uppercase tracking-tighter italic hover:skew-x-12 transition-transform cursor-pointer">
+    <span class="text-secondary">VIBE</span><span class="text-tertiary-fixed-dim">CHECK</span>
+  </div>
+  <div class="font-stat-mono text-xs text-on-surface-variant uppercase tracking-widest hidden md:block">drop username. receive truth.</div>
+</header>
+
+<main class="max-w-5xl mx-auto px-5 py-16 space-y-24 relative">
+
+  <!-- Floating badges -->
+  <div class="hidden lg:block absolute -left-20 top-40 bg-secondary text-on-secondary px-4 py-2 font-stat-mono uppercase text-xs -rotate-45 shadow-[4px_4px_0px_0px_#000] floating">SYSTEM_CRITICAL</div>
+  <div class="hidden lg:block absolute -right-10 top-20 bg-tertiary-fixed-dim text-on-tertiary px-4 py-2 font-stat-mono uppercase text-xs rotate-12 shadow-[4px_4px_0px_0px_#000] floating" style="animation-delay:-1.5s">REFACTOR_REQD</div>
+
+  <!-- Input Section -->
+  <section class="tilt-card space-y-8 bg-surface-container p-10 border-8 border-black shadow-[16px_16px_0px_0px_rgba(195,244,0,1)] relative warped-card">
+    <div class="space-y-6">
+      <h2 class="font-display-xl text-3xl uppercase font-black tracking-tight leading-none">
+        <span class="block">FEED THE</span>
+        <span class="block text-primary-container text-6xl">MACHINE</span>
+      </h2>
+      <div class="flex flex-col md:flex-row gap-6 items-stretch">
+        <div class="flex-grow relative">
+          <input id="usernameInput"
+            class="w-full bg-background border-4 border-black p-6 text-3xl font-display-xl focus:outline-none focus:ring-8 focus:ring-secondary/50 placeholder:opacity-20 transition-all"
+            placeholder="GH_USERNAME" type="text" autocomplete="off" spellcheck="false"/>
+          <div class="absolute right-4 top-1/2 -translate-y-1/2 font-stat-mono text-xs opacity-50">STRICT_AUTH</div>
+        </div>
+        <button id="launchBtn" onclick="runVibeCheck()"
+          class="launch-btn text-on-primary-container px-12 py-6 border-4 border-black transition-all font-display-xl text-3xl font-black uppercase flex items-center justify-center gap-2 group cursor-pointer">
+          LAUNCH <span class="material-symbols-outlined group-hover:translate-x-2 transition-transform">rocket_launch</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mode buttons — plain divs to avoid browser button weirdness -->
+    <div>
+      <div class="font-stat-mono text-xs text-on-surface-variant uppercase tracking-widest mb-3">ROAST MODE</div>
+      <div class="flex gap-4">
+        <div id="mode-brutal" onclick="setMode('brutal')" class="mode-btn">🔥 BRUTAL</div>
+        <div id="mode-balanced" onclick="setMode('balanced')" class="mode-btn">⚖️ BALANCED</div>
+        <div id="mode-hype" onclick="setMode('hype')" class="mode-btn">🚀 HYPE</div>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div id="errorMsg" class="hidden bg-error-container text-on-error-container border-4 border-error p-4 font-stat-mono text-sm uppercase"></div>
+  </section>
+
+  <!-- Loading -->
+  <section id="loadingSection" class="hidden text-center py-16 space-y-6">
+    <div class="spinner mx-auto"></div>
+    <div id="loadingText" class="font-stat-mono text-sm uppercase tracking-widest text-on-surface-variant">SCRAPING YOUR GITHUB...</div>
+  </section>
+
+  <!-- Results -->
+  <section id="resultsSection" class="hidden space-y-16">
+
+    <!-- Hero Card -->
+    <div class="tilt-card bg-surface border-8 border-black shadow-[16px_16px_0px_0px_rgba(254,0,254,1)] p-12 flex flex-col items-center text-center relative overflow-hidden glitch-border fade-up">
+      <div class="absolute -top-10 -right-10 font-display-xl opacity-10 text-[180px] rotate-12 select-none">#001</div>
+      <div id="archetypeEmoji" class="text-[120px] mb-8 floating">🃏</div>
+      <h2 id="archetypeName" class="font-display-xl text-5xl md:text-7xl uppercase italic text-secondary mb-6 leading-none [text-shadow:4px_4px_0px_#000]">—</h2>
+      <p id="roastText" class="font-body-md text-on-surface-variant max-w-2xl text-xl leading-relaxed bg-black/40 p-6 border-l-4 border-secondary backdrop-blur-sm"></p>
+      <div id="finalVerdict" class="mt-6 font-stat-mono text-sm text-secondary-fixed-dim italic"></div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="tilt-card bg-surface-container-high border-4 border-black p-8 shadow-[8px_8px_0px_0px_#000] hover:shadow-[8px_8px_0px_0px_#00daf8] transition-shadow">
+        <span class="font-stat-mono text-on-surface-variant uppercase text-xs tracking-widest font-black">REPOS_LOADED</span>
+        <div id="statRepos" class="font-display-xl text-6xl text-tertiary-fixed-dim mt-2 [text-shadow:2px_2px_0px_#000]">-</div>
+      </div>
+      <div class="tilt-card bg-surface-container-high border-4 border-black p-8 shadow-[8px_8px_0px_0px_#000] hover:shadow-[8px_8px_0px_0px_#c3f400] transition-shadow md:-mt-6">
+        <span class="font-stat-mono text-on-surface-variant uppercase text-xs tracking-widest font-black">STARS_ACCUMULATED</span>
+        <div id="statStars" class="font-display-xl text-6xl text-primary-container mt-2 [text-shadow:2px_2px_0px_#000]">-</div>
+      </div>
+      <div class="tilt-card bg-surface-container-high border-4 border-black p-8 shadow-[8px_8px_0px_0px_#000] hover:shadow-[8px_8px_0px_0px_#ffabf3] transition-shadow">
+        <span class="font-stat-mono text-on-surface-variant uppercase text-xs tracking-widest font-black">README_SCORE</span>
+        <div id="statReadme" class="font-display-xl text-6xl text-secondary-fixed-dim mt-2 [text-shadow:2px_2px_0px_#000]">-</div>
+      </div>
+    </div>
+
+    <!-- Strengths + Red Flags -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 pt-8">
+      <div class="bg-surface-container p-10 border-4 border-black shadow-[12px_12px_0px_0px_rgba(195,244,0,1)] relative overflow-hidden warped-card">
+        <div class="absolute -right-4 -top-4 bg-primary-container text-on-primary-container px-4 py-1 font-stat-mono text-[10px] uppercase font-black rotate-12">DATA_POINT_ALPHA</div>
+        <h3 class="font-display-xl text-3xl uppercase text-primary-fixed mb-8 flex items-center gap-3">
+          <span class="material-symbols-outlined text-4xl">auto_awesome</span> STRENGTHS
+        </h3>
+        <ul id="strengthsList" class="space-y-6 font-body-md text-lg"></ul>
+      </div>
+      <div class="bg-surface-container p-10 border-4 border-black shadow-[12px_12px_0px_0px_rgba(255,180,171,1)] relative overflow-hidden warped-card">
+        <div class="absolute -right-4 -top-4 bg-error text-on-error px-4 py-1 font-stat-mono text-[10px] uppercase font-black rotate-12">DATA_POINT_BETA</div>
+        <h3 class="font-display-xl text-3xl uppercase text-error mb-8 flex items-center gap-3">
+          <span class="material-symbols-outlined text-4xl">warning</span> RED FLAGS
+        </h3>
+        <ul id="redFlagsList" class="space-y-6 font-body-md text-lg"></ul>
+      </div>
+    </div>
+
+    <!-- Vibe Bars -->
+    <div class="bg-surface-container-low p-12 border-8 border-black shadow-[12px_12px_0px_0px_#000] space-y-10">
+      <div class="flex justify-between items-end">
+        <h3 class="font-display-xl text-4xl uppercase italic leading-none">VIBE_METRICS</h3>
+        <div class="font-stat-mono text-xs opacity-50 uppercase" id="vibeTimestamp">SYNCED_LIVE</div>
+      </div>
+      <div id="vibeBars" class="space-y-8"></div>
+    </div>
+
+    <!-- Languages -->
+    <div id="langPills" class="flex flex-wrap gap-6 justify-center"></div>
+
+    <!-- Advice -->
+    <div class="bg-primary-container text-on-primary-container p-10 border-8 border-black shadow-[12px_12px_0px_0px_#000] flex flex-col md:flex-row gap-10 items-center warped-card group hover:scale-[1.01] transition-transform">
+      <div class="text-[80px] group-hover:scale-125 transition-transform">💡</div>
+      <div>
+        <h4 class="font-display-xl text-4xl uppercase font-black mb-4 [text-shadow:2px_2px_0px_rgba(0,0,0,0.2)]">UNSOLICITED ADVICE:</h4>
+        <p id="adviceText" class="font-body-md text-2xl font-bold leading-tight"></p>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<!-- Footer -->
+<footer class="w-full px-5 py-16 flex flex-col items-center gap-8 border-t-8 border-black bg-surface-container-lowest mt-24">
+  <div class="font-display-xl text-6xl font-black text-primary italic tracking-tighter hover:tracking-widest transition-all duration-700">VIBECHECK</div>
+  <p class="text-secondary font-stat-mono font-black text-lg">© 2025 VIBECHECK. STAY TOXIC.</p>
+  <p class="text-on-surface-variant/30 text-[10px] font-stat-mono">BUILT_WITH_FLASK_GROQ_GITHUB_API</p>
+</footer>
+
+<script>
+  let currentMode = 'balanced';
+
+  const loadingMessages = [
+    'SCRAPING YOUR GITHUB...',
+    'READING ALL YOUR READMES...',
+    'JUDGING YOUR COMMIT HISTORY...',
+    'CONSULTING THE VIBE ORACLE...',
+    'CALCULATING CHAOS QUOTIENT...',
+    'ALMOST DONE ROASTING YOU...'
+  ];
+
+  const barColors = {
+    creativity: '#ffabf3',
+    consistency: '#00daf8',
+    documentation: '#c3f400',
+    originality: '#ffcc00',
+    chaos_level: '#ff4040'
+  };
+
+  const rotations = ['rotate-3', '-rotate-6', 'rotate-12', '-rotate-3', 'rotate-2', '-rotate-12'];
+
+  function setMode(mode) {
+    currentMode = mode;
+
+    // reset all
+    ['brutal', 'balanced', 'hype'].forEach(m => {
+      const btn = document.getElementById('mode-' + m);
+      btn.className = 'mode-btn';
+    });
+
+    // activate selected
+    const btn = document.getElementById('mode-' + mode);
+    btn.className = 'mode-btn active active-' + mode;
+  }
+
+  async function runVibeCheck() {
+    const username = document.getElementById('usernameInput').value.trim();
+    if (!username) return;
+
+    const btn = document.getElementById('launchBtn');
+    const loading = document.getElementById('loadingSection');
+    const results = document.getElementById('resultsSection');
+    const error = document.getElementById('errorMsg');
+
+    btn.disabled = true;
+    error.classList.add('hidden');
+    results.classList.add('hidden');
+    loading.classList.remove('hidden');
+
+    let msgIdx = 0;
+    const msgInterval = setInterval(() => {
+      msgIdx = (msgIdx + 1) % loadingMessages.length;
+      document.getElementById('loadingText').textContent = loadingMessages[msgIdx];
+    }, 2000);
+
+    try {
+      const res = await fetch(`http://127.0.0.1:5000/vibecheck?username=${encodeURIComponent(username)}&mode=${currentMode}`);
+      const data = await res.json();
+
+      if (data.error) {
+        error.textContent = '⚠ ' + data.error;
+        error.classList.remove('hidden');
+        return;
+      }
+
+      renderResult(data);
+      results.classList.remove('hidden');
+      results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    } catch(e) {
+      error.textContent = '⚠ CANNOT CONNECT TO VIBECHECK SERVER. MAKE SURE FLASK IS RUNNING ON PORT 5000.';
+      error.classList.remove('hidden');
+    } finally {
+      clearInterval(msgInterval);
+      loading.classList.add('hidden');
+      btn.disabled = false;
+    }
+  }
+
+  function renderResult(data) {
+    const roast = data.roast;
+    const analysis = data.analysis;
+    const proj = analysis.project_profile;
+    const langs = analysis.language_profile;
+
+    document.getElementById('archetypeEmoji').textContent = roast.archetype_emoji || '🃏';
+    document.getElementById('archetypeName').textContent = roast.archetype.toUpperCase();
+    document.getElementById('roastText').textContent = roast.roast;
+    document.getElementById('finalVerdict').textContent = '"' + roast.final_verdict + '"';
+
+    document.getElementById('statRepos').textContent = proj.total_repos ?? '-';
+    document.getElementById('statStars').textContent = proj.total_stars ?? '-';
+    document.getElementById('statReadme').textContent = (analysis.readme_score ?? 0) + '%';
+    document.getElementById('vibeTimestamp').textContent = 'SYNCED_' + new Date().toLocaleTimeString();
+
+    document.getElementById('strengthsList').innerHTML = (roast.strengths || []).map(s => `
+      <li class="flex items-center gap-4 group">
+        <div class="w-10 h-10 border-2 border-black bg-primary-container flex items-center justify-center group-hover:rotate-45 transition-transform flex-shrink-0">
+          <span class="material-symbols-outlined text-on-primary-container font-black">check</span>
+        </div>
+        <span>${s}</span>
+      </li>`).join('');
+
+    document.getElementById('redFlagsList').innerHTML = (roast.red_flags || []).map(r => `
+      <li class="flex items-center gap-4 group">
+        <div class="w-10 h-10 border-2 border-black bg-error flex items-center justify-center group-hover:scale-125 transition-transform flex-shrink-0">
+          <span class="material-symbols-outlined text-on-error font-black">close</span>
+        </div>
+        <span>${r}</span>
+      </li>`).join('');
+
+    const vs = roast.vibe_score || {};
+    document.getElementById('vibeBars').innerHTML = Object.entries(vs).map(([k, v]) => `
+      <div>
+        <div class="flex justify-between font-stat-mono text-sm uppercase mb-3 font-black">
+          <span>${k.replace('_', ' ')}</span>
+          <span style="color:${barColors[k] || '#ffabf3'}">${v}%</span>
+        </div>
+        <div class="h-10 w-full border-4 border-black bg-background p-1">
+          <div class="h-full bar-fill relative overflow-hidden" style="width:0%;background:${barColors[k] || '#ffabf3'}" data-val="${v}">
+            <div class="absolute inset-0 bg-white/10"></div>
+          </div>
+        </div>
+      </div>`).join('');
+
+    setTimeout(() => {
+      document.querySelectorAll('.bar-fill').forEach(bar => {
+        bar.style.width = Math.min(bar.dataset.val, 100) + '%';
+      });
+    }, 150);
+
+    const breakdown = langs.breakdown || {};
+    const topLang = langs.top_language;
+    const entries = Object.entries(breakdown).slice(0, 8);
+    document.getElementById('langPills').innerHTML = entries.map(([lang, pct], i) => {
+      const rot = rotations[i % rotations.length];
+      const color = lang === topLang ? '#c3f400' : '#ffabf3';
+      return `<span class="px-8 py-4 border-4 bg-surface font-stat-mono rounded-lg ${rot} hover:rotate-0 transition-transform cursor-pointer shadow-[6px_6px_0px_0px_#000] font-black text-lg" style="border-color:${color};color:${color}">${lang} ${pct}%</span>`;
+    }).join('');
+
+    document.getElementById('adviceText').textContent = roast.unsolicited_advice;
+  }
+
+  document.getElementById('usernameInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') runVibeCheck();
+  });
+
+  document.addEventListener('mousemove', (e) => {
+  document.querySelectorAll('.tilt-card').forEach(card => {
+    const rect = card.getBoundingClientRect();
+    const cardX = rect.left + rect.width / 2;
+    const cardY = rect.top + rect.height / 2;
+    const angleX = (e.clientY - cardY) / 40;
+    const angleY = (cardX - e.clientX) / 40;
+    if (Math.abs(e.clientX - cardX) < 400 && Math.abs(e.clientY - cardY) < 400) {
+      card.style.transform = `perspective(1000px) rotateX(${angleX}deg) rotateY(${angleY}deg) scale(1.02)`;
+    } else {
+      card.style.transform = '';
+    }
+  });
+});
+
+// stop tilt on mousedown so clicks register cleanly
+document.addEventListener('mousedown', () => {
+  document.querySelectorAll('.tilt-card').forEach(card => {
+    card.style.transform = '';
+  });
+});
+
+  // init
+  setMode('balanced');
+</script>
+</body>
+</html>
